@@ -24,7 +24,7 @@ while running:
             haushaltsbuch.berechne_kontostand()
             print("")
             render_main_menu()
-            auswahl = input_int("Wähle mit einer Zahleneingabe das nächste Menu aus.")
+            auswahl = input_int("Wähle mit einer Zahleneingabe das nächste Menu aus.\n> ")
             if auswahl and PointingAt.value_exists(auswahl):
                 pointer = auswahl
             else:
@@ -43,7 +43,7 @@ while running:
                 match steps:
 
                     case 0:
-                        eingabe: float = input_betrag("Gib den Betrag deiner Einnahme an.")
+                        eingabe: float = input_betrag("Gib den Betrag deiner Einnahme an. \n> ")
                         if eingabe:
                             betrag = eingabe
 
@@ -53,7 +53,7 @@ while running:
 
                     case 1:
                         haushaltsbuch.kategorien_anzeigen()
-                        eingabe: str = input("Gib die Kategorie deiner Einnahme an oder erstelle sie")
+                        eingabe: str = input("Gib die Kategorie deiner Einnahme an oder erstelle sie \n> ")
                         if eingabe.strip():
                             haushaltsbuch.kategorie_hinzufügen(eingabe)
                             kategorie = Kategorie(eingabe.strip().capitalize())
@@ -63,7 +63,7 @@ while running:
                             render_error_message("Es muss eine Kategorie angegeben werden")
 
                     case 2:
-                        eingabe: str = input("Gib eine Beschreibung für deine Einnahme an (optional)")
+                        eingabe: str = input("Gib eine Beschreibung für deine Einnahme an (optional) \n> ")
                         beschreibung = eingabe.strip()
 
                         steps += 1
@@ -103,7 +103,7 @@ while running:
                 match steps:
 
                     case 0:
-                        eingabe: float = input_betrag("Gib den Betrag deiner Ausgabe an.")
+                        eingabe: float = input_betrag("Gib den Betrag deiner Ausgabe an. \n> ")
                         if eingabe:
                             betrag = eingabe
 
@@ -113,7 +113,7 @@ while running:
 
                     case 1:
                         haushaltsbuch.kategorien_anzeigen()
-                        eingabe: str = input("Gib die Kategorie deiner Ausgabe an oder erstelle sie")
+                        eingabe: str = input("Gib die Kategorie deiner Ausgabe an oder erstelle sie \n> ")
                         if eingabe.strip():
                             haushaltsbuch.kategorie_hinzufügen(eingabe)
                             kategorie = Kategorie(eingabe.strip().capitalize())
@@ -123,7 +123,7 @@ while running:
                             render_error_message("Es muss eine Kategorie angegeben werden")
 
                     case 2:
-                        eingabe: str = input("Gib eine Beschreibung für deine Ausgabe an (optional)")
+                        eingabe: str = input("Gib eine Beschreibung für deine Ausgabe an (optional) \n> ")
                         beschreibung = eingabe.strip()
 
                         steps += 1
@@ -163,7 +163,7 @@ while running:
                 for i in range(len(einnahmen)):
                     print(f"[{i+1}] / {einnahmen[i]}")
 
-            eingabe = input("\n\nGebe del <id> ein um einen Eintrag zu löschen. Enter zum zurückkehren in das Hauptmenu").strip()
+            eingabe = input("\n\nGebe del <id> ein um einen Eintrag zu löschen. Enter zum zurückkehren in das Hauptmenu \n> ").strip()
             if eingabe.strip():
                 splitted_eingabe = eingabe.split()
                 try:
@@ -191,7 +191,7 @@ while running:
                 for i in range(len(ausgaben)):
                     print(f"[{i+1}] / {ausgaben[i]}")
 
-            eingabe = input("\n\nGebe del <id> ein um einen Eintrag zu löschen. Enter zum zurückkehren in das Hauptmenu").strip()
+            eingabe = input("\n\nGebe del <id> ein um einen Eintrag zu löschen. Enter zum zurückkehren in das Hauptmenu \n> ").strip()
             if eingabe.strip():
                 splitted_eingabe = eingabe.split()
                 try:
@@ -221,7 +221,7 @@ while running:
 
             eingabe = input("\n\nGebe del <id> ein um eine Kategorie zu löschen " \
             "\nGebe select <id> budget <budget> ein um ein Budget zu setzen " \
-            "\nGebe select <id> budget remove ein um ein Budget zu entfernen \nEnter zum zurückkehren in das Hauptmenu")
+            "\nGebe select <id> budget remove ein um ein Budget zu entfernen \nEnter zum zurückkehren in das Hauptmenu \n> ")
 
             if eingabe.strip():
                 splitted_eingabe = eingabe.split()
