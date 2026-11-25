@@ -3,14 +3,30 @@ from Kategorie import Kategorie
 
 class Buchung:
     def __init__(self, betrag: float, kategorie: Kategorie, beschreibung: str = "Keine Beschreibung", timestamp: datetime = datetime.now()):
-        self.timestamp: datetime = timestamp
-        self.betrag: float = betrag
-        self.kategorie: Kategorie = kategorie
-        self.beschreibung: str = beschreibung
+        self._timestamp: datetime = timestamp
+        self._betrag: float = betrag
+        self._kategorie: Kategorie = kategorie
+        self._beschreibung: str = beschreibung
+
+    @property
+    def beschreibung(self):
+        return self._beschreibung
+
+    @property
+    def timestamp(self):
+        return self._timestamp
+
+    @property
+    def kategorie(self):
+        return self._kategorie
+
+    @property
+    def betrag(self):
+        return self._betrag
 
     def __str__(self):
-        return f"{self.get_datum_formatted()} / {self.betrag:.2f}€ / {self.kategorie.bezeichnung} / {self.beschreibung}"
+        return f"{self.get_datum_formatted()} / {abs(self._betrag):.2f}€ / {self._kategorie.bezeichnung} / {self._beschreibung}"
 
     def get_datum_formatted(self) -> str:
-        return self.timestamp.strftime("%d.%m.%Y")
+        return self._timestamp.strftime("%d.%m.%Y")
 

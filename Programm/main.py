@@ -11,8 +11,8 @@ from Helper.SaveToJson import speichern
 from Helper.GetFromJson import laden
 
 haushaltsbuch: Haushaltsbuch = Haushaltsbuch()
-
 laden(haushaltsbuch)
+haushaltsbuch.berechne_kontostand()
 
 running: bool = True
 pointer: int = PointingAt.MainMenu.value
@@ -21,9 +21,8 @@ while running:
     match pointer:
         case PointingAt.MainMenu.value:
             clear_ui()
-            haushaltsbuch.berechne_kontostand()
             print("")
-            render_main_menu()
+            render_main_menu(haushaltsbuch.kontostand)
             auswahl = input_int("Wähle mit einer Zahleneingabe das nächste Menu aus.\n> ")
             if auswahl and PointingAt.value_exists(auswahl):
                 pointer = auswahl
@@ -136,7 +135,7 @@ while running:
                         eingabe = input_yes_no("Diese Ausgabe buchen?")
                         if eingabe:
                             if eingabe == "J":
-                                neue_ausgabe: Ausgabe = Ausgabe(betrag, kategorie, beschreibung)
+                                neue_ausgabe: Ausgabe = Ausgabe(betrag * (-1), kategorie, beschreibung)
                                 haushaltsbuch.ausgabe_hinzufügen(neue_ausgabe)
                                 speichern(haushaltsbuch)
                                 done = True
@@ -154,7 +153,7 @@ while running:
 
         case PointingAt.EinnahmenAnzeigen.value:
             clear_ui()
-            einnahmen: list = haushaltsbuch.get_einnahmen()
+            einnahmen: list = haushaltsbuch.einnahmen
 
             if len(einnahmen) == 0:
                 print("\nKeine Einnahmen im System\n")
@@ -182,7 +181,7 @@ while running:
 
         case PointingAt.AusgabenAnzeigen.value:
             clear_ui()
-            ausgaben: list = haushaltsbuch.get_ausgaben()
+            ausgaben: list = haushaltsbuch.ausgaben
 
             if len(ausgaben) == 0:
                 print("\nKeine Ausgaben im System\n")
@@ -210,7 +209,7 @@ while running:
 
         case PointingAt.KategorienAnzeigen.value:
             clear_ui()
-            kategorien: list = haushaltsbuch.get_kategorien()
+            kategorien: list = haushaltsbuch.kategorien
 
             if len(kategorien) == 0:
                 print("\nKeine Kategorien im System\n")
@@ -237,11 +236,11 @@ while running:
                             case "SELECT":
                                 if splitted_eingabe[2].upper() == "BUDGET":
                                     if splitted_eingabe[3].upper() == "REMOVE":
-                                        kategorien[int(splitted_eingabe[1])-1].set_budget(None)
+                                        kategorien[int(splitted_eingabe[1])-1].budget(None)
                                         speichern(haushaltsbuch)
                                         render_success_message("Budget erfolgreich entfernt")
                                     elif float(splitted_eingabe[3]) >= 0.01:
-                                        kategorien[int(splitted_eingabe[1])-1].set_budget(float(splitted_eingabe[3]))
+                                        kategorien[int(splitted_eingabe[1])-1].budget(float(splitted_eingabe[3]))
                                         speichern(haushaltsbuch)
                                         render_success_message(f"Budget erfolgreich auf {splitted_eingabe[3]} gesetzt")
                                     else:
@@ -258,4 +257,3 @@ while running:
 
             else:
                 pointer = PointingAt.MainMenu.value
-
