@@ -50,10 +50,7 @@ class Haushaltsbuch:
 
     def monatsbericht_ausgeben(self):
         self.monatsbericht = Monatsbericht(self)
-
-        self.monatsbericht.Monatsbericht_einnahmen()
-        self.monatsbericht.Monatsbericht_ausgaben()
-        self.monatsbericht.saldo_anzeigen()
+        self.monatsbericht.bericht_anzeigen()
    
 
     def kategorie_hinzufügen(self, bezeichnung:str, budget: float = None) -> bool:

@@ -9,6 +9,7 @@ from Kategorie import Kategorie
 from Haushaltsbuch import Haushaltsbuch
 from Helper.SaveToJson import speichern
 from Helper.GetFromJson import laden
+from Monatsbericht import Monatsbericht
 
 haushaltsbuch: Haushaltsbuch = Haushaltsbuch()
 
@@ -262,5 +263,28 @@ while running:
         case PointingAt.MonatsberichtAnzeigen.value:
             clear_ui()
             haushaltsbuch.monatsbericht_ausgeben()
-            input("Drücke Enter um fortzufahren...")
+
+            done: bool = False
+
+            while not done:
+                eingabe = input(
+                    "\n[0] Vorheriger Monat"
+                    "\n[Enter] Hauptmenü\n"
+                 )
+                match eingabe:
+                    case "0":
+                        clear_ui()
+                        haushaltsbuch.monatsbericht.vorheriger_monat()
+                        haushaltsbuch.monatsbericht.bericht_anzeigen()
+
+                    case "":
+                        done = True
+
+                    case _:
+
+                        render_error_message("Ungültige Eingabe")
+
             pointer = PointingAt.MainMenu.value
+        
+        
+                        

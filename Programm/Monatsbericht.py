@@ -3,16 +3,34 @@ from Buchung import Buchung
 
 
 class Monatsbericht:
+
+
     def __init__(self, haushaltsbuch):
         self.haushaltsbuch = haushaltsbuch
         self.month = datetime.datetime.now().month
         self.year = datetime.datetime.now().year
+
+    def bericht_anzeigen(self):
         datum = datetime.date(self.year, self.month, 1)
 
         print(f"=== Monatsbericht: {datum.strftime("%B %Y")} ===")
         print("")
 
-        
+        self.Monatsbericht_einnahmen()
+        self.Monatsbericht_ausgaben()
+        self.saldo_anzeigen()
+
+
+    def vorheriger_monat(self):
+        self.month -= 1
+        if self.month < 1:
+            self.month = 12
+            self.year -= 1
+
+    def zeitraum_aendern(self, month, year):
+        self.month = month
+        self.year = year
+
         
     def Monatsbericht_einnahmen(self):
         self.einnahmen_gesamt = 0.0
@@ -24,6 +42,7 @@ class Monatsbericht:
                 self.einnahmen_gesamt += einnahme.betrag
         print("")
         print(f"Einnahmen gesamt: {self.einnahmen_gesamt:.2f}€")
+        print("===============")
     
 
     def Monatsbericht_ausgaben(self):
@@ -37,6 +56,7 @@ class Monatsbericht:
                 self.ausgaben_gesamt += ausgabe.betrag
         print("")
         print(f"Ausgaben gesamt: {self.ausgaben_gesamt:.2f}€")
+        print("===============")
 
     
        
