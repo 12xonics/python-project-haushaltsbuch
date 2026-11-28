@@ -2,6 +2,7 @@ from Kategorie import Kategorie
 from Buchung import Buchung
 from Ausgabe import Ausgabe
 from Einnahme import Einnahme
+from Monatsbericht import Monatsbericht
 
 class Haushaltsbuch:
     def __init__(self):
@@ -47,8 +48,13 @@ class Haushaltsbuch:
             self.kontostand -= ausgabe.betrag
         print(f"Willkommen! Der Kontostand beträgt {self.kontostand:.2f}€")
 
-    def monatsbericht_ausgeben():
-        pass
+    def monatsbericht_ausgeben(self):
+        self.monatsbericht = Monatsbericht(self)
+
+        self.monatsbericht.Monatsbericht_einnahmen()
+        self.monatsbericht.Monatsbericht_ausgaben()
+        self.monatsbericht.saldo_anzeigen()
+   
 
     def kategorie_hinzufügen(self, bezeichnung:str, budget: float = None) -> bool:
         for kategorie in self.kategorien:

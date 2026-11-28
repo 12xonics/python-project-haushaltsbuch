@@ -259,3 +259,8 @@ while running:
             else:
                 pointer = PointingAt.MainMenu.value
 
+        case PointingAt.MonatsberichtAnzeigen.value:
+            clear_ui()
+            haushaltsbuch.monatsbericht_ausgeben()
+            input("Drücke Enter um fortzufahren...")
+            pointer = PointingAt.MainMenu.value

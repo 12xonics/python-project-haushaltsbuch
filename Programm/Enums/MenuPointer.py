@@ -7,6 +7,7 @@ class PointingAt(Enum):
     EinnahmenAnzeigen = 3
     AusgabenAnzeigen = 4
     KategorienAnzeigen = 5
+    MonatsberichtAnzeigen = 6
 
     @classmethod
     def value_exists(cls, value: int) -> bool:
