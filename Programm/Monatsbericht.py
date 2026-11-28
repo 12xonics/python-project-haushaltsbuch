@@ -1,14 +1,13 @@
 import datetime
-from Buchung import Buchung
-
 
 class Monatsbericht:
 
 
-    def __init__(self, haushaltsbuch):
-        self.haushaltsbuch = haushaltsbuch
-        self.month = datetime.datetime.now().month
-        self.year = datetime.datetime.now().year
+    def __init__(self, haushaltsbuch): 
+        
+        self.haushaltsbuch = haushaltsbuch #speichert Zugriff auf Haushaltsbuch
+        self.month : int = datetime.datetime.now().month
+        self.year :int  = datetime.datetime.now().year
 
     def bericht_anzeigen(self):
         datum = datetime.date(self.year, self.month, 1)
@@ -26,6 +25,12 @@ class Monatsbericht:
         if self.month < 1:
             self.month = 12
             self.year -= 1
+
+    def naechster_monat(self):
+        self.month += 1
+        if self.month > 12:
+            self.month = 1
+            self.year += 1
 
     def zeitraum_aendern(self, month, year):
         self.month = month

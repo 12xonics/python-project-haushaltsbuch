@@ -7,6 +7,14 @@
                 "bezeichnung": "Raubüberfall",
                 "budget": null
             }
+        },
+        {
+            "betrag": 700.0,
+            "beschreibung": "Mama",
+            "kategorie": {
+                "bezeichnung": "Taschengeld",
+                "budget": null
+            }
         }
     ],
     "ausgaben": [
@@ -23,6 +31,10 @@
         {
             "bezeichnung": "Freizeit",
             "budget": 5000.0
+        },
+        {
+            "bezeichnung": "Taschengeld",
+            "budget": null
         }
     ]
 }

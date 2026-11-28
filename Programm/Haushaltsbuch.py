@@ -49,6 +49,7 @@ class Haushaltsbuch:
         print(f"Willkommen! Der Kontostand beträgt {self.kontostand:.2f}€")
 
     def monatsbericht_ausgeben(self):
+        # Erstellt neues Monatsbericht Objekt und übergibt das Haushaltsbuch
         self.monatsbericht = Monatsbericht(self)
         self.monatsbericht.bericht_anzeigen()
    

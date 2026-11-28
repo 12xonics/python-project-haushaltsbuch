@@ -269,6 +269,8 @@ while running:
             while not done:
                 eingabe = input(
                     "\n[0] Vorheriger Monat"
+                    "\n[1] Nächster Monat"
+                    "\n[2] Monat auswählen"
                     "\n[Enter] Hauptmenü\n"
                  )
                 match eingabe:
@@ -276,6 +278,29 @@ while running:
                         clear_ui()
                         haushaltsbuch.monatsbericht.vorheriger_monat()
                         haushaltsbuch.monatsbericht.bericht_anzeigen()
+
+                    case "1":
+                        clear_ui()
+                        haushaltsbuch.monatsbericht.naechster_monat()
+                        haushaltsbuch.monatsbericht.bericht_anzeigen()
+
+                    case "2":
+                        clear_ui()
+                        eingabe = input("Monat/Jahr ändern (MM/YYYY) \n> ")
+                        try:
+                            month, year = eingabe.split("/")
+
+                            month = int(month)
+                            year = int(year)
+
+                            if month >= 1 and month <= 12 and year <= 9999 and year >= 1:
+                                haushaltsbuch.monatsbericht.zeitraum_aendern(month,year)
+                                clear_ui()
+                                haushaltsbuch.monatsbericht.bericht_anzeigen()
+                            else:
+                                raise ValueError # Raises Error if m or y out of range
+                        except ValueError: #handles invalid input and raised value errors
+                            render_error_message("Ungültige Eingabe") 
 
                     case "":
                         done = True
