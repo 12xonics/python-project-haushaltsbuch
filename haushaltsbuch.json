@@ -17,14 +17,6 @@
                 "bezeichnung": "Freizeit",
                 "budget": null
             }
-        },
-        {
-            "betrag": 6000.0,
-            "beschreibung": "Volleyball",
-            "kategorie": {
-                "bezeichnung": "Freizeit",
-                "budget": null
-            }
         }
     ],
     "kategorien": [
