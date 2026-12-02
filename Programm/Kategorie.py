@@ -1,7 +1,8 @@
 class Kategorie:
-    def __init__(self, bezeichnung: str, budget: float = None):
+    def __init__(self, bezeichnung: str, budget: float = 0):
         self.__bezeichnung: str = bezeichnung.strip().capitalize()
-        self.__budget: float = budget
+        self.__budget: float = float(budget)
+
 
     @property
     def bezeichnung(self):
@@ -13,9 +14,12 @@ class Kategorie:
 
     @budget.setter
     def budget(self, value):
-        self.__budget = value
+        if float(value) >= 0:
+            self.__budget = value
+        else:
+            raise Exception("Budget kann nicht negativ sein.")
 
     def __str__(self):
-        if self.budget:
+        if self.budget > 0:
             return f"{self.bezeichnung} / {self.budget:.2f}€"
         return f"{self.bezeichnung} / Kein Budget"

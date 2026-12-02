@@ -11,23 +11,38 @@ class Haushaltsbuch:
         self.__kontostand: float = 0.0
 
     def einnahme_hinzufügen(self, einnahme: Einnahme):
-        self.__kontostand += einnahme.betrag
-        self.__einnahmen.append(einnahme)
+        if isinstance(einnahme, Einnahme):
+            self.__kontostand += einnahme.betrag
+            self.__einnahmen.append(einnahme)
+        else:
+            raise Exception("Übergebene Einnahme ist nicht vom Typ Einnahme.")
 
     def ausgabe_hinzufügen(self, ausgabe: Ausgabe):
-        self.__kontostand += ausgabe.betrag
-        self.__ausgaben.append(ausgabe)
+        if isinstance(ausgabe, Ausgabe):
+            self.__kontostand += ausgabe.betrag
+            self.__ausgaben.append(ausgabe)
+        else:
+            raise Exception("Übergebe Ausgabe ist nicht vom Typ Ausgabe.")
 
     def einnahme_entfernen(self, index: int):
-        self.__kontostand -= self.__einnahmen[index].betrag
-        del self.__einnahmen[index]
+        try:
+            self.__kontostand -= self.__einnahmen[index].betrag
+            del self.__einnahmen[index]
+        except IndexError:
+            raise Exception("Angegebener Index nicht gültig.")
 
     def ausgabe_entfernen(self, index: int):
-        self.__kontostand -= self.__ausgaben[index].betrag
-        del self.__ausgaben[index]
+        try:
+            self.__kontostand -= self.__ausgaben[index].betrag
+            del self.__ausgaben[index]
+        except IndexError:
+            raise Exception("Angegebener Index nicht gültig.")
 
     def kategorie_entfernen(self, index: int):
-        del self.__kategorien[index]
+        try:
+            del self.__kategorien[index]
+        except IndexError:
+            raise Exception("Angegebener Index nicht gültig.")
 
     @property
     def einnahmen(self):
@@ -53,13 +68,12 @@ class Haushaltsbuch:
         self.monatsbericht = Monatsbericht(self)
         self.monatsbericht.bericht_anzeigen()
    
-
-    def kategorie_hinzufügen(self, bezeichnung:str, budget: float = None) -> bool:
+    def kategorie_hinzufügen(self, bezeichnung:str, budget: float = 0) -> bool:
         for kategorie in self.__kategorien:
             if (kategorie.bezeichnung == bezeichnung.strip().capitalize()):
                 return False
             
-        neue_kategorie: Kategorie = Kategorie(bezeichnung)
+        neue_kategorie: Kategorie = Kategorie(bezeichnung, budget)
         self.kategorien.append(neue_kategorie)
         return True
 

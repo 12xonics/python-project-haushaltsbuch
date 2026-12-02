@@ -22,7 +22,6 @@ while running:
     match pointer:
         case PointingAt.MainMenu.value:
             clear_ui()
-            print("")
             render_main_menu(haushaltsbuch.kontostand)
             auswahl = input_int("Wähle mit einer Zahleneingabe das nächste Menu aus.\n> ")
             if auswahl and PointingAt.value_exists(auswahl):
@@ -41,12 +40,10 @@ while running:
 
             while not done:
                 match steps:
-
                     case 0:
                         eingabe: float = input_betrag("Gib den Betrag deiner Einnahme an. \n> ")
                         if eingabe:
                             betrag = eingabe
-
                             steps += 1
                         else:
                             render_error_message("Eingegebener Betrag ungültig")
@@ -56,8 +53,7 @@ while running:
                         eingabe: str = input("Gib die Kategorie deiner Einnahme an oder erstelle sie \n> ")
                         if eingabe.strip():
                             haushaltsbuch.kategorie_hinzufügen(eingabe)
-                            kategorie = Kategorie(eingabe.strip().capitalize())
-
+                            kategorie = Kategorie(eingabe)
                             steps += 1
                         else:
                             render_error_message("Es muss eine Kategorie angegeben werden")
@@ -65,7 +61,6 @@ while running:
                     case 2:
                         eingabe: str = input("Gib eine Beschreibung für deine Einnahme an (optional) \n> ")
                         beschreibung = eingabe.strip()
-
                         steps += 1
 
                     case 3:
@@ -116,7 +111,7 @@ while running:
                         eingabe: str = input("Gib die Kategorie deiner Ausgabe an oder erstelle sie \n> ")
                         if eingabe.strip():
                             haushaltsbuch.kategorie_hinzufügen(eingabe)
-                            kategorie = Kategorie(eingabe.strip().capitalize())
+                            kategorie = Kategorie(eingabe)
 
                             steps += 1
                         else:
@@ -237,11 +232,11 @@ while running:
                             case "SELECT":
                                 if splitted_eingabe[2].upper() == "BUDGET":
                                     if splitted_eingabe[3].upper() == "REMOVE":
-                                        kategorien[int(splitted_eingabe[1])-1].budget(None)
+                                        kategorien[int(splitted_eingabe[1])-1].budget = 0
                                         speichern(haushaltsbuch)
                                         render_success_message("Budget erfolgreich entfernt")
                                     elif float(splitted_eingabe[3]) >= 0.01:
-                                        kategorien[int(splitted_eingabe[1])-1].budget(float(splitted_eingabe[3]))
+                                        kategorien[int(splitted_eingabe[1])-1].budget = float(splitted_eingabe[3])
                                         speichern(haushaltsbuch)
                                         render_success_message(f"Budget erfolgreich auf {splitted_eingabe[3]} gesetzt")
                                     else:

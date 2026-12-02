@@ -1,10 +1,7 @@
 import datetime
 
 class Monatsbericht:
-
-
     def __init__(self, haushaltsbuch): 
-        
         self.haushaltsbuch = haushaltsbuch #speichert Zugriff auf Haushaltsbuch
         self.month : int = datetime.datetime.now().month
         self.year :int  = datetime.datetime.now().year

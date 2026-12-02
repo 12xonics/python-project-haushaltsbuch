@@ -1,5 +1,6 @@
 def render_main_menu(kontostand: float):
     """Rendert im Terminal das Hauptmenu."""
+    print("")
     print(f"\nHallo, dein Kontostand beträgt {kontostand:.2f}€ \n")
     print("-=-=-= Erfassung =-=-=-")
     print("[1] Einnahme erfassen.")
@@ -37,5 +38,3 @@ def clear_ui():
     """Entfernt den Inhalt im Terminal"""
     for i in range (100):
         print("")
-
-    
