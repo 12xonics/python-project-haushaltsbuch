@@ -65,7 +65,7 @@ class Monatsbericht:
 
     def saldo_anzeigen(self):
         print("")
-        saldo = self.einnahmen_gesamt - self.ausgaben_gesamt
+        saldo = self.einnahmen_gesamt + self.ausgaben_gesamt
         if saldo >= 0: #changes color depending if negative or positive saldo
             print(f"\033[92mSaldo: {saldo:.2f}€\033[0m")
         else:

@@ -1,7 +1,9 @@
+from Helper.betrag_restriction import betrag_auf_zwei_nachkommastellen_abschneiden
+
 class Kategorie:
     def __init__(self, bezeichnung: str, budget: float = 0):
         self.__bezeichnung: str = bezeichnung.strip().capitalize()
-        self.__budget: float = float(budget)
+        self.__budget: float = betrag_auf_zwei_nachkommastellen_abschneiden(float(budget))
 
 
     @property
@@ -15,7 +17,7 @@ class Kategorie:
     @budget.setter
     def budget(self, value):
         if float(value) >= 0:
-            self.__budget = value
+            self.__budget = betrag_auf_zwei_nachkommastellen_abschneiden(float(value))
         else:
             raise Exception("Budget kann nicht negativ sein.")
 

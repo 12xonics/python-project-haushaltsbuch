@@ -1,10 +1,11 @@
 from datetime import datetime
 from Kategorie import Kategorie
+from Helper.betrag_restriction import betrag_auf_zwei_nachkommastellen_abschneiden
 
 class Buchung:
     def __init__(self, betrag: float, kategorie: Kategorie, beschreibung: str = "Keine Beschreibung", timestamp: datetime = datetime.now()):
         self._timestamp: datetime = timestamp
-        self._betrag: float = betrag
+        self._betrag: float = betrag_auf_zwei_nachkommastellen_abschneiden(float(betrag))
         self._kategorie: Kategorie = kategorie
         self._beschreibung: str = beschreibung
 

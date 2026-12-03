@@ -44,6 +44,18 @@ class Haushaltsbuch:
         except IndexError:
             raise Exception("Angegebener Index nicht gültig.")
 
+    def set_budget_for_categories(self, bezeichnung: str, budget: float):
+        bezeichnung = bezeichnung.strip().capitalize()
+
+        for einnahme in self.__einnahmen:
+            if einnahme.kategorie.bezeichnung == bezeichnung:
+                einnahme.kategorie.budget = budget
+
+        for ausgabe in self.__ausgaben:
+            if ausgabe.kategorie.bezeichnung == bezeichnung:
+                ausgabe.kategorie.budget = budget
+
+
     @property
     def einnahmen(self):
         return self.__einnahmen

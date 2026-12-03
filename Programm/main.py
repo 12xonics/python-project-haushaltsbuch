@@ -65,7 +65,7 @@ while running:
 
                     case 3:
                         clear_ui()
-                        print(f"Betrag: {betrag}")
+                        print(f"Betrag: {betrag:.02f}€")
                         print(f"Kategorie: {kategorie.bezeichnung}")
                         print(f"Beschreibung: {beschreibung}")
                         eingabe = input_yes_no("Diese Einnahme buchen?")
@@ -125,7 +125,7 @@ while running:
 
                     case 3:
                         clear_ui()
-                        print(f"Betrag: {betrag}")
+                        print(f"Betrag: {betrag:.02f}€")
                         print(f"Kategorie: {kategorie.bezeichnung}")
                         print(f"Beschreibung: {beschreibung}")
                         eingabe = input_yes_no("Diese Ausgabe buchen?")
@@ -205,7 +205,7 @@ while running:
 
         case PointingAt.KategorienAnzeigen.value:
             clear_ui()
-            kategorien: list = haushaltsbuch.kategorien
+            kategorien: list[Kategorie] = haushaltsbuch.kategorien
 
             if len(kategorien) == 0:
                 print("\nKeine Kategorien im System\n")
@@ -232,11 +232,17 @@ while running:
                             case "SELECT":
                                 if splitted_eingabe[2].upper() == "BUDGET":
                                     if splitted_eingabe[3].upper() == "REMOVE":
+
                                         kategorien[int(splitted_eingabe[1])-1].budget = 0
+                                        haushaltsbuch.set_budget_for_categories(kategorien[int(splitted_eingabe[1])-1].bezeichnung, 0)
+                                        
                                         speichern(haushaltsbuch)
                                         render_success_message("Budget erfolgreich entfernt")
                                     elif float(splitted_eingabe[3]) >= 0.01:
+
                                         kategorien[int(splitted_eingabe[1])-1].budget = float(splitted_eingabe[3])
+                                        haushaltsbuch.set_budget_for_categories(kategorien[int(splitted_eingabe[1])-1].bezeichnung, float(splitted_eingabe[3]))
+                                        
                                         speichern(haushaltsbuch)
                                         render_success_message(f"Budget erfolgreich auf {splitted_eingabe[3]} gesetzt")
                                     else:
