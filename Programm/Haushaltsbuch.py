@@ -55,6 +55,28 @@ class Haushaltsbuch:
             if ausgabe.kategorie.bezeichnung == bezeichnung:
                 ausgabe.kategorie.budget = budget
 
+    def is_over_budget(self, bezeichnung):
+        category_budget = 0
+        saldo = 0
+        for kategorie in self.__kategorien:
+            if kategorie.bezeichnung == bezeichnung:
+                if kategorie.budget > 0:
+                    category_budget = kategorie.budget
+                else:
+                    return (False, 0, 0)
+
+        for ausgabe in self.__ausgaben:
+            if ausgabe.kategorie.bezeichnung == bezeichnung:
+                saldo -= ausgabe.betrag
+
+        for einnahme in self.__einnahmen:
+            if einnahme.kategorie.bezeichnung == bezeichnung:
+                saldo -= einnahme.betrag
+
+        if category_budget and saldo > category_budget:
+            return (True, category_budget, saldo - category_budget)
+        else:
+            return (False, 0, 0) 
 
     @property
     def einnahmen(self):

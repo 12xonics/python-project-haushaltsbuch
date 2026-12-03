@@ -134,6 +134,11 @@ while running:
                                 neue_ausgabe: Ausgabe = Ausgabe(betrag * (-1), kategorie, beschreibung)
                                 haushaltsbuch.ausgabe_hinzufügen(neue_ausgabe)
                                 speichern(haushaltsbuch)
+
+                                over_budget, budget, amount = haushaltsbuch.is_over_budget(kategorie.bezeichnung)
+                                if over_budget:
+                                    render_information_message(f"Dein Budget für {kategorie.bezeichnung} von {budget:.02f}€ ist um {amount:.02f}€ überschritten")
+
                                 done = True
                                 pointer = PointingAt.MainMenu.value
                                 render_success_message("Ausgabe wurde erfolgreich gebucht")
