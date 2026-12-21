@@ -3,17 +3,22 @@ from UI.input_int import input_int
 from UI.input_buchung import input_betrag
 from UI.input_yes_no import input_yes_no
 from Enums.MenuPointer import PointingAt 
+from Buchung import Buchung
 from Einnahme import Einnahme
 from Ausgabe import Ausgabe
 from Kategorie import Kategorie
 from Haushaltsbuch import Haushaltsbuch
 from Helper.SaveToJson import speichern
 from Helper.GetFromJson import laden
-from Monatsbericht import Monatsbericht
 
-haushaltsbuch: Haushaltsbuch = Haushaltsbuch()
-laden(haushaltsbuch)
-haushaltsbuch.berechne_kontostand()
+haushaltsbuch, meldung = laden()
+if meldung:
+    render_information_message(meldung)
+
+ERFASSUNG = {
+    PointingAt.EinnahmenErfassen.value: (Einnahme, haushaltsbuch.einnahme_hinzufügen),
+    PointingAt.AusgabenErfassen.value: (Ausgabe, haushaltsbuch.ausgabe_hinzufügen),
+}
 
 running: bool = True
 pointer: int = PointingAt.MainMenu.value
@@ -29,8 +34,10 @@ while running:
             else:
                 render_error_message("Es gibt kein Menu für diese Auswahl")
 
-        case PointingAt.EinnahmenErfassen.value:
+        case PointingAt.EinnahmenErfassen.value | PointingAt.AusgabenErfassen.value:
             clear_ui()
+            buchungsklasse, hinzufügen = ERFASSUNG[pointer]
+            art: str = buchungsklasse.__name__  # "Einnahme" oder "Ausgabe"
 
             betrag: float = 0
             kategorie: Kategorie = None
@@ -41,7 +48,7 @@ while running:
             while not done:
                 match steps:
                     case 0:
-                        eingabe: float = input_betrag("Gib den Betrag deiner Einnahme an. \n> ")
+                        eingabe: float = input_betrag(f"Gib den Betrag deiner {art} an. \n> ")
                         if eingabe:
                             betrag = eingabe
                             steps += 1
@@ -50,16 +57,15 @@ while running:
 
                     case 1:
                         haushaltsbuch.kategorien_anzeigen()
-                        eingabe: str = input("Gib die Kategorie deiner Einnahme an oder erstelle sie \n> ")
+                        eingabe: str = input(f"Gib die Kategorie deiner {art} an oder erstelle sie \n> ")
                         if eingabe.strip():
-                            haushaltsbuch.kategorie_hinzufügen(eingabe)
-                            kategorie = Kategorie(eingabe)
+                            kategorie = haushaltsbuch.kategorie_hinzufügen(eingabe)
                             steps += 1
                         else:
                             render_error_message("Es muss eine Kategorie angegeben werden")
 
                     case 2:
-                        eingabe: str = input("Gib eine Beschreibung für deine Einnahme an (optional) \n> ")
+                        eingabe: str = input(f"Gib eine Beschreibung für deine {art} an (optional) \n> ")
                         beschreibung = eingabe.strip()
                         steps += 1
 
@@ -68,89 +74,35 @@ while running:
                         print(f"Betrag: {betrag:.02f}€")
                         print(f"Kategorie: {kategorie.bezeichnung}")
                         print(f"Beschreibung: {beschreibung}")
-                        eingabe = input_yes_no("Diese Einnahme buchen?")
-                        if eingabe:
-                            if eingabe == "J":
-                                neue_einnahme: Einnahme = Einnahme(betrag, kategorie, beschreibung)
-                                haushaltsbuch.einnahme_hinzufügen(neue_einnahme)
-                                speichern(haushaltsbuch)
-                                done = True
-                                pointer = PointingAt.MainMenu.value
-                                render_success_message("Einnahme wurde erfolgreich gebucht")
-
+                        eingabe = input_yes_no(f"Diese {art} buchen?")
+                        if eingabe == "J":
+                            try:
+                                neue_buchung: Buchung = buchungsklasse(betrag, kategorie, beschreibung)
+                                hinzufügen(neue_buchung)
+                            except (ValueError, TypeError) as fehler:
+                                render_error_message(str(fehler))
                             else:
-                                done = True
-                                pointer = PointingAt.MainMenu.value
-                                render_information_message("Vorgang erfolgreich abgebrochen")
+                                speichern(haushaltsbuch)
+
+                                # Einheitlicher Aufruf für jede Buchungsart. Nur Buchungen, die das Budget
+                                # belasten (budget_belastung() > 0), können eine Warnung auslösen.
+                                datum = neue_buchung.timestamp
+                                over_budget, budget, verbraucht = haushaltsbuch.is_over_budget(kategorie, datum.month, datum.year)
+                                if over_budget and neue_buchung.budget_belastung() > 0:
+                                    render_information_message(f"WARNUNG: Budget für {kategorie.bezeichnung} überschritten "
+                                                               f"({verbraucht:.02f}€ von {budget:.02f}€)")
+
+                                render_success_message(f"{art} wurde erfolgreich gebucht. Kontostand: {haushaltsbuch.kontostand:.02f}€")
+                            done = True
+                            pointer = PointingAt.MainMenu.value
+
+                        elif eingabe == "N":
+                            done = True
+                            pointer = PointingAt.MainMenu.value
+                            render_information_message("Vorgang erfolgreich abgebrochen")
 
                         else:
                             render_error_message("Ungültige Eingabe")
-        
-        case PointingAt.AusgabenErfassen.value:
-            clear_ui()
-            betrag: float = 0
-            kategorie: Kategorie = None
-            beschreibung: str = ""
-            steps: int = 0
-            done: bool = False
-
-            while not done:
-                match steps:
-
-                    case 0:
-                        eingabe: float = input_betrag("Gib den Betrag deiner Ausgabe an. \n> ")
-                        if eingabe:
-                            betrag = eingabe
-
-                            steps += 1
-                        else:
-                            render_error_message("Eingegebener Betrag ungültig")
-
-                    case 1:
-                        haushaltsbuch.kategorien_anzeigen()
-                        eingabe: str = input("Gib die Kategorie deiner Ausgabe an oder erstelle sie \n> ")
-                        if eingabe.strip():
-                            haushaltsbuch.kategorie_hinzufügen(eingabe)
-                            kategorie = Kategorie(eingabe)
-
-                            steps += 1
-                        else:
-                            render_error_message("Es muss eine Kategorie angegeben werden")
-
-                    case 2:
-                        eingabe: str = input("Gib eine Beschreibung für deine Ausgabe an (optional) \n> ")
-                        beschreibung = eingabe.strip()
-
-                        steps += 1
-
-                    case 3:
-                        clear_ui()
-                        print(f"Betrag: {betrag:.02f}€")
-                        print(f"Kategorie: {kategorie.bezeichnung}")
-                        print(f"Beschreibung: {beschreibung}")
-                        eingabe = input_yes_no("Diese Ausgabe buchen?")
-                        if eingabe:
-                            if eingabe == "J":
-                                neue_ausgabe: Ausgabe = Ausgabe(betrag * (-1), kategorie, beschreibung)
-                                haushaltsbuch.ausgabe_hinzufügen(neue_ausgabe)
-                                speichern(haushaltsbuch)
-
-                                over_budget, budget, amount = haushaltsbuch.is_over_budget(kategorie.bezeichnung)
-                                if over_budget:
-                                    render_information_message(f"Dein Budget für {kategorie.bezeichnung} von {budget:.02f}€ ist um {amount:.02f}€ überschritten")
-
-                                done = True
-                                pointer = PointingAt.MainMenu.value
-                                render_success_message("Ausgabe wurde erfolgreich gebucht")
-
-                            else:
-                                done = True
-                                pointer = PointingAt.MainMenu.value
-                                render_information_message("Vorgang erfolgreich abgebrochen")
-
-                        else:
-                            render_error_message("Ungültige Eingabe")
-
 
         case PointingAt.EinnahmenAnzeigen.value:
             clear_ui()
@@ -159,7 +111,7 @@ while running:
             if len(einnahmen) == 0:
                 print("\nKeine Einnahmen im System\n")
             else:
-                print("ID / Datum / Betrag / Kategorie / Beschreibung")
+                print("ID / Art / Datum / Betrag / Kategorie / Beschreibung")
                 for i in range(len(einnahmen)):
                     print(f"[{i+1}] / {einnahmen[i]}")
 
@@ -187,7 +139,7 @@ while running:
             if len(ausgaben) == 0:
                 print("\nKeine Ausgaben im System\n")
             else:
-                print("ID / Datum / Betrag / Kategorie / Beschreibung")
+                print("ID / Art / Datum / Betrag / Kategorie / Beschreibung")
                 for i in range(len(ausgaben)):
                     print(f"[{i+1}] / {ausgaben[i]}")
 
@@ -239,14 +191,12 @@ while running:
                                     if splitted_eingabe[3].upper() == "REMOVE":
 
                                         kategorien[int(splitted_eingabe[1])-1].budget = 0
-                                        haushaltsbuch.set_budget_for_categories(kategorien[int(splitted_eingabe[1])-1].bezeichnung, 0)
                                         
                                         speichern(haushaltsbuch)
                                         render_success_message("Budget erfolgreich entfernt")
                                     elif float(splitted_eingabe[3]) >= 0.01:
 
                                         kategorien[int(splitted_eingabe[1])-1].budget = float(splitted_eingabe[3])
-                                        haushaltsbuch.set_budget_for_categories(kategorien[int(splitted_eingabe[1])-1].bezeichnung, float(splitted_eingabe[3]))
                                         
                                         speichern(haushaltsbuch)
                                         render_success_message(f"Budget erfolgreich auf {splitted_eingabe[3]} gesetzt")
@@ -315,6 +265,3 @@ while running:
                         render_error_message("Ungültige Eingabe")
 
             pointer = PointingAt.MainMenu.value
-        
-        
-                        

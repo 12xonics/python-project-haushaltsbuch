@@ -1,10 +1,67 @@
 import datetime
 
 class Monatsbericht:
+    """Erstellt den Bericht für einen Monat: Einnahmen, Ausgaben und Saldo.
+
+    >>> from datetime import datetime
+    >>> from Haushaltsbuch import Haushaltsbuch
+    >>> from Einnahme import Einnahme
+    >>> from Ausgabe import Ausgabe
+    >>> hb = Haushaltsbuch()
+    >>> miete = hb.kategorie_hinzufügen("Miete")
+    >>> hb.einnahme_hinzufügen(Einnahme(2100, hb.kategorie_hinzufügen("Gehalt"), "Lohn", datetime(2026, 11, 1)))
+    >>> hb.ausgabe_hinzufügen(Ausgabe(450, miete, "November", datetime(2026, 11, 3)))
+    >>> hb.ausgabe_hinzufügen(Ausgabe(450, miete, "Dezember", datetime(2026, 12, 3)))
+
+    Monatswechsel über den Jahreswechsel hinweg:
+
+    >>> bericht = Monatsbericht(hb)
+    >>> bericht.zeitraum_aendern(1, 2027)
+    >>> bericht.vorheriger_monat()
+    >>> bericht.vorheriger_monat()
+    >>> (bericht.month, bericht.year)
+    (11, 2026)
+
+    Nur Buchungen des gewählten Monats werden gezählt:
+
+    >>> bericht.Monatsbericht_ausgaben()
+    <BLANKLINE>
+    Ausgaben des Monats:
+    <BLANKLINE>
+    Kategorie: Miete
+    -450.00€ - November
+    <BLANKLINE>
+    Ausgaben gesamt: 450.00€
+    ===============
+    >>> bericht.ausgaben_gesamt
+    450.0
+    """
+
     def __init__(self, haushaltsbuch): 
         self.haushaltsbuch = haushaltsbuch #speichert Zugriff auf Haushaltsbuch
         self.month : int = datetime.datetime.now().month
         self.year :int  = datetime.datetime.now().year
+
+    def saldo_berechnen(self) -> float:
+        """Polymorph: Jede Buchung des Monats liefert selbst ihr Vorzeichen."""
+        return round(sum((buchung.wirkung_auf_kontostand() for buchung in self.haushaltsbuch.buchungen
+                          if self._im_zeitraum(buchung)), 0.0), 2)
+
+    def __str__(self) -> str:
+        """
+        >>> from datetime import datetime
+        >>> from Haushaltsbuch import Haushaltsbuch
+        >>> from Einnahme import Einnahme
+        >>> from Ausgabe import Ausgabe
+        >>> hb = Haushaltsbuch()
+        >>> hb.einnahme_hinzufügen(Einnahme(2100, hb.kategorie_hinzufügen("Gehalt"), timestamp=datetime(2026, 11, 1)))
+        >>> hb.ausgabe_hinzufügen(Ausgabe(854.90, hb.kategorie_hinzufügen("Miete"), timestamp=datetime(2026, 11, 3)))
+        >>> bericht = Monatsbericht(hb)
+        >>> bericht.zeitraum_aendern(11, 2026)
+        >>> print(bericht)
+        Monatsbericht 11/2026: Saldo +1245.10€
+        """
+        return f"Monatsbericht {self.month:02d}/{self.year}: Saldo {self.saldo_berechnen():+.2f}€"
 
     def bericht_anzeigen(self):
         datum = datetime.date(self.year, self.month, 1)
@@ -29,6 +86,10 @@ class Monatsbericht:
             self.month = 1
             self.year += 1
 
+    def _im_zeitraum(self, buchung) -> bool:
+        """Prüft, ob die Buchung im ausgewählten Monat und Jahr liegt."""
+        return buchung.timestamp.month == self.month and buchung.timestamp.year == self.year
+
     def zeitraum_aendern(self, month, year):
         self.month = month
         self.year = year
@@ -39,8 +100,8 @@ class Monatsbericht:
         print("Einnahmen des Monats:")
         print("")
         for einnahme in self.haushaltsbuch.einnahmen:
-            if einnahme.timestamp.month == self.month and einnahme.timestamp.year == self.year: #compares date of einnahme with desired date (year and month)
-                print(f"Kategorie: {einnahme.kategorie.bezeichnung}\n{einnahme.betrag:.2f}€ {einnahme.beschreibung}")
+            if self._im_zeitraum(einnahme):
+                print(f"Kategorie: {einnahme.kategorie.bezeichnung}\n+{einnahme.betrag:.2f}€ - {einnahme.beschreibung}")
                 self.einnahmen_gesamt += einnahme.betrag
         print("")
         print(f"Einnahmen gesamt: {self.einnahmen_gesamt:.2f}€")
@@ -53,8 +114,8 @@ class Monatsbericht:
         print("Ausgaben des Monats:")
         print("")
         for ausgabe in self.haushaltsbuch.ausgaben:
-            if ausgabe.timestamp.month == self.month and ausgabe.timestamp.year == self.year:
-                print(f"Kategorie: {ausgabe.kategorie.bezeichnung}\n{ausgabe.betrag:.2f}€ - {ausgabe.beschreibung}")
+            if self._im_zeitraum(ausgabe):
+                print(f"Kategorie: {ausgabe.kategorie.bezeichnung}\n-{ausgabe.betrag:.2f}€ - {ausgabe.beschreibung}")
                 self.ausgaben_gesamt += ausgabe.betrag
         print("")
         print(f"Ausgaben gesamt: {self.ausgaben_gesamt:.2f}€")
@@ -65,7 +126,7 @@ class Monatsbericht:
 
     def saldo_anzeigen(self):
         print("")
-        saldo = self.einnahmen_gesamt + self.ausgaben_gesamt
+        saldo = self.saldo_berechnen()
         if saldo >= 0: #changes color depending if negative or positive saldo
             print(f"\033[92mSaldo: {saldo:.2f}€\033[0m")
         else:
