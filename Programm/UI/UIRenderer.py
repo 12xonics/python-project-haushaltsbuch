@@ -12,6 +12,8 @@ def render_main_menu(kontostand: float):
     print("[5] Kategorien anzeigen.")
     print("[6] Monatsbericht.")
     print("")
+    print("[q] Programm beenden.")
+    print("")
 
 def render_error_message(message: str):
     """Rendert im Terminal eine Fehlermeldung. Meldung kann über die Stringübergabe bestimmt werden."""

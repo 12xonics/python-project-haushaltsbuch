@@ -1,5 +1,5 @@
 from UI.UIRenderer import render_main_menu, render_error_message, clear_ui, render_success_message, render_information_message
-from UI.input_int import input_int
+from UI.input_menu import input_menu
 from UI.input_buchung import input_betrag
 from UI.input_yes_no import input_yes_no
 from Enums.MenuPointer import PointingAt 
@@ -28,8 +28,11 @@ while running:
         case PointingAt.MainMenu.value:
             clear_ui()
             render_main_menu(haushaltsbuch.kontostand)
-            auswahl = input_int("Wähle mit einer Zahleneingabe das nächste Menu aus.\n> ")
-            if auswahl and PointingAt.value_exists(auswahl):
+            auswahl = input_menu("Wähle mit einer Zahleneingabe das nächste Menu aus.\n> ")
+            if auswahl == "q":
+                running = False
+                print("\nHaushaltsbuch erfolgreich beendet.")
+            elif auswahl and PointingAt.value_exists(auswahl):
                 pointer = auswahl
             else:
                 render_error_message("Es gibt kein Menu für diese Auswahl")
