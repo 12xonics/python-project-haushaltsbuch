@@ -35,6 +35,29 @@ class Monatsbericht:
     ===============
     >>> bericht.ausgaben_gesamt
     450.0
+
+    Gleiche Kategorien summieren, Dezember ausschließen:
+
+    >>> hb.ausgabe_hinzufügen(Ausgabe(50, miete, "November", timestamp=datetime(2026, 11, 15)))
+    >>> essen = hb.kategorie_hinzufügen("Essen")
+    >>> hb.ausgabe_hinzufügen(Ausgabe(12.50, essen, timestamp=datetime(2026, 11, 20)))
+    >>> bericht.ausgaben_nach_kategorie()
+    <BLANKLINE>
+    Ausgaben nach Kategorie:
+    <BLANKLINE>
+    Miete: 500.00€
+    Essen: 12.50€
+    ===============
+
+    Ein Monat ohne Ausgaben:
+
+    >>> bericht.zeitraum_aendern(1, 2027)
+    >>> bericht.ausgaben_nach_kategorie()
+    <BLANKLINE>
+    Ausgaben nach Kategorie:
+    <BLANKLINE>
+    ===============
+
     """
 
     def __init__(self, haushaltsbuch): 
