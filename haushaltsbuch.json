@@ -1,0 +1,28 @@
+{
+    "kategorien": [
+        {
+            "bezeichnung": "Taschengeld",
+            "budget": 0.0
+        },
+        {
+            "bezeichnung": "Videospiele",
+            "budget": 0.0
+        }
+    ],
+    "buchungen": [
+        {
+            "typ": "Einnahme",
+            "betrag": 500.0,
+            "kategorie": "Taschengeld",
+            "beschreibung": "Mama",
+            "timestamp": "2026-12-23T12:02:12.341494"
+        },
+        {
+            "typ": "Ausgabe",
+            "betrag": 50.0,
+            "kategorie": "Videospiele",
+            "beschreibung": "",
+            "timestamp": "2026-12-23T12:02:49.167867"
+        }
+    ]
+}

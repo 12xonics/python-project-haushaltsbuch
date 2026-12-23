@@ -72,6 +72,7 @@ class Monatsbericht:
         self.Monatsbericht_einnahmen()
         self.Monatsbericht_ausgaben()
         self.saldo_anzeigen()
+        self.ausgaben_nach_kategorie()
 
 
     def vorheriger_monat(self):
@@ -121,6 +122,24 @@ class Monatsbericht:
         print(f"Ausgaben gesamt: {self.ausgaben_gesamt:.2f}€")
         print("===============")
 
+    def ausgaben_nach_kategorie(self):
+        """summiert die Ausgaben des Monats nach Kategorie und gibt sie aus."""
+
+        kategorien = {}
+
+        for ausgabe in self.haushaltsbuch.ausgaben:
+            if self._im_zeitraum(ausgabe):
+                kategorie = ausgabe.kategorie.bezeichnung
+                if kategorie not in kategorien:
+                    kategorien[kategorie] = 0.0
+                kategorien[kategorie] += ausgabe.betrag
+        print("")
+        print("Ausgaben nach Kategorie:")
+        print("")
+        for kategorie, betrag in kategorien.items():
+            print(f"{kategorie}: {betrag:.2f}€")
+
+        print("===============")
     
        
 
