@@ -108,6 +108,8 @@ class Haushaltsbuch:
         return self.__kategorien
 
     def kategorie_finden(self, bezeichnung: str) -> Kategorie | None:
+        if not isinstance(bezeichnung, str):
+            raise TypeError("Bezeichnung muss ein String sein.")
         bezeichnung = bezeichnung.strip().capitalize()
         for kategorie in self.__kategorien:
             if kategorie.bezeichnung == bezeichnung:
