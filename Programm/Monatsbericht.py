@@ -58,6 +58,26 @@ class Monatsbericht:
     <BLANKLINE>
     ===============
 
+    Vorwärts über den Jahreswechsel:
+
+    >>> bericht.zeitraum_aendern(12, 2026)
+    >>> bericht.naechster_monat()
+    >>> (bericht.month, bericht.year)
+    (1, 2027)
+
+    Januar 2027 hat keine Buchungen
+
+    >>> bericht.saldo_berechnen()
+    0.0
+
+    Im Dezember 2026 gibt es nur die Mietausgabe:
+
+    >>> bericht.zeitraum_aendern(12, 2026)
+    >>> bericht.saldo_berechnen()
+    -450.0
+
+    
+
     """
 
     def __init__(self, haushaltsbuch): 
