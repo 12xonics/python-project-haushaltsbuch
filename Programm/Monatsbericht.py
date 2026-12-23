@@ -36,7 +36,7 @@ class Monatsbericht:
     >>> bericht.ausgaben_gesamt
     450.0
 
-    Gleiche Kategorien summieren, Dezember ausschließen:
+    Kategoriebezogene Summierung der monatlichen Ausgaben:
 
     >>> hb.ausgabe_hinzufügen(Ausgabe(50, miete, "November", timestamp=datetime(2026, 11, 15)))
     >>> essen = hb.kategorie_hinzufügen("Essen")
@@ -49,7 +49,7 @@ class Monatsbericht:
     Essen: 12.50€
     ===============
 
-    Ein Monat ohne Ausgaben:
+    Kategorieauswertung für Monat ohne Ausgaben:
 
     >>> bericht.zeitraum_aendern(1, 2027)
     >>> bericht.ausgaben_nach_kategorie()
@@ -58,19 +58,19 @@ class Monatsbericht:
     <BLANKLINE>
     ===============
 
-    Vorwärts über den Jahreswechsel:
+    Jahreswechsel beim Vorwärtsblättern:
 
     >>> bericht.zeitraum_aendern(12, 2026)
     >>> bericht.naechster_monat()
     >>> (bericht.month, bericht.year)
     (1, 2027)
 
-    Januar 2027 hat keine Buchungen
+    Saldoberechnung für Monat ohne Buchungen:
 
     >>> bericht.saldo_berechnen()
     0.0
 
-    Im Dezember 2026 gibt es nur die Mietausgabe:
+    Berechnung eines negativen Saldos:
 
     >>> bericht.zeitraum_aendern(12, 2026)
     >>> bericht.saldo_berechnen()
